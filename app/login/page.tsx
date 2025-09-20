@@ -1,7 +1,7 @@
 "use client"
 
 import type React from "react"
-import { useState, useEffect, useRef } from "react"
+import { useState, useEffect, useRef, useMemo } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { useAuth } from "@/hooks/use-auth"
@@ -20,33 +20,32 @@ export default function LoginPage() {
   const router = useRouter()
 
   // デバッグ情報
-  const [debugInfo, setDebugInfo] = useState<string>("")
 
   // リダイレクト制御
   const redirectExecuted = useRef(false)
   const [redirecting, setRedirecting] = useState(false)
 
-  // デバッグ情報を更新
-  useEffect(() => {
-    setDebugInfo(
-      JSON.stringify(
-        {
-          user: user ? { id: user.id, email: user.email } : null,
-          session: session
-            ? {
-                access_token: session.access_token ? "存在" : "なし",
-                expires_at: session.expires_at,
-              }
-            : null,
-          initialized,
-          error,
-          redirectExecuted: redirectExecuted.current,
-          redirecting,
-          timestamp: new Date().toISOString(),
-        },
-        null,
-        2,
-      ),
+  // デバッグ情報を更新（開発環境のみ）
+  const debugInfo = useMemo(() => {
+    if (process.env.NODE_ENV !== 'development') return ''
+    
+    return JSON.stringify(
+      {
+        user: user ? { id: user.id, email: user.email } : null,
+        session: session
+          ? {
+              access_token: session.access_token ? "存在" : "なし",
+              expires_at: session.expires_at,
+            }
+          : null,
+        initialized,
+        error,
+        redirectExecuted: redirectExecuted.current,
+        redirecting,
+        timestamp: new Date().toISOString(),
+      },
+      null,
+      2,
     )
   }, [user, session, initialized, error, redirecting])
 
@@ -54,19 +53,25 @@ export default function LoginPage() {
   useEffect(() => {
     // 初期化が完了していない場合は何もしない
     if (!initialized) {
-      console.log("ログインページ: 初期化待機中")
+      if (process.env.NODE_ENV === 'development') {
+        console.log("ログインページ: 初期化待機中")
+      }
       return
     }
 
     // 既にリダイレクトが実行済みの場合は何もしない
     if (redirectExecuted.current || redirecting) {
-      console.log("ログインページ: リダイレクト処理済み")
+      if (process.env.NODE_ENV === 'development') {
+        console.log("ログインページ: リダイレクト処理済み")
+      }
       return
     }
 
     // ユーザーがログイン済みかつセッションが有効な場合
     if (user && session) {
-      console.log("ログインページ: 認証済みユーザーをダッシュボードにリダイレクト")
+      if (process.env.NODE_ENV === 'development') {
+        console.log("ログインページ: 認証済みユーザーをダッシュボードにリダイレクト")
+      }
       redirectExecuted.current = true
       setRedirecting(true)
 
@@ -113,12 +118,18 @@ export default function LoginPage() {
     setIsLoggingIn(true)
 
     try {
-      console.log("ログインページ: ログイン処理開始")
+      if (process.env.NODE_ENV === 'development') {
+        console.log("ログインページ: ログイン処理開始")
+      }
       await login(email, password)
-      console.log("ログインページ: ログイン処理完了")
+      if (process.env.NODE_ENV === 'development') {
+        console.log("ログインページ: ログイン処理完了")
+      }
       // ログイン成功時のリダイレクトは useEffect で処理される
     } catch (err: any) {
-      console.error("ログインページ: ログインエラー:", err)
+      if (process.env.NODE_ENV === 'development') {
+        console.error("ログインページ: ログインエラー:", err)
+      }
       // エラーは useAuth フックで管理される
     } finally {
       setIsLoggingIn(false)
@@ -132,12 +143,18 @@ export default function LoginPage() {
     setIsLoggingIn(true)
 
     try {
-      console.log("ログインページ: Google認証開始")
+      if (process.env.NODE_ENV === 'development') {
+        console.log("ログインページ: Google認証開始")
+      }
       await loginWithGoogle()
-      console.log("ログインページ: Google認証処理完了")
+      if (process.env.NODE_ENV === 'development') {
+        console.log("ログインページ: Google認証処理完了")
+      }
       // Google認証の場合はリダイレクトが発生する
     } catch (err: any) {
-      console.error("ログインページ: Google認証エラー:", err)
+      if (process.env.NODE_ENV === 'development') {
+        console.error("ログインページ: Google認証エラー:", err)
+      }
       // エラーは useAuth フックで管理される
       setIsLoggingIn(false)
     }

@@ -1,13 +1,12 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useState, useMemo } from "react"
 import { useRouter } from "next/navigation"
 import { useAuth } from "@/hooks/use-auth"
 
 export default function Home() {
   const { user, session, loading, initialized, error, resetError } = useAuth()
   const router = useRouter()
-  const [debugInfo, setDebugInfo] = useState<string>("")
   const [renderCount, setRenderCount] = useState(0)
   const [redirecting, setRedirecting] = useState(false)
 
@@ -16,23 +15,23 @@ export default function Home() {
     setRenderCount((prev) => prev + 1)
   }, [])
 
-  // デバッグ情報を更新
-  useEffect(() => {
-    setDebugInfo(
-      JSON.stringify(
-        {
-          user: user ? { id: user.id, email: user.email } : null,
-          session: session ? { access_token: session.access_token ? "存在" : "なし" } : null,
-          loading,
-          initialized,
-          error,
-          renderCount,
-          redirecting,
-          timestamp: new Date().toISOString(),
-        },
-        null,
-        2,
-      ),
+  // デバッグ情報を更新（開発環境のみ）
+  const debugInfo = useMemo(() => {
+    if (process.env.NODE_ENV !== 'development') return ''
+    
+    return JSON.stringify(
+      {
+        user: user ? { id: user.id, email: user.email } : null,
+        session: session ? { access_token: session.access_token ? "存在" : "なし" } : null,
+        loading,
+        initialized,
+        error,
+        renderCount,
+        redirecting,
+        timestamp: new Date().toISOString(),
+      },
+      null,
+      2,
     )
   }, [user, session, loading, initialized, error, renderCount, redirecting])
 
@@ -43,7 +42,9 @@ export default function Home() {
 
     const timeoutId = setTimeout(() => {
       if (!user && !redirecting) {
-        console.log("ホームページ: 3秒経過したため、ログインページに強制リダイレクト")
+        if (process.env.NODE_ENV === 'development') {
+          console.log("ホームページ: 3秒経過したため、ログインページに強制リダイレクト")
+        }
         setRedirecting(true)
         router.push("/login")
       }
@@ -57,15 +58,21 @@ export default function Home() {
     // 既にリダイレクト中の場合は何もしない
     if (redirecting) return
 
-    console.log("ホームページ: 認証状態チェック", { user: !!user, loading, initialized })
+    if (process.env.NODE_ENV === 'development') {
+      console.log("ホームページ: 認証状態チェック", { user: !!user, loading, initialized })
+    }
 
     if (initialized) {
       if (user) {
-        console.log("ホームページ: ユーザーが認証済み、ダッシュボードへリダイレクト")
+        if (process.env.NODE_ENV === 'development') {
+          console.log("ホームページ: ユーザーが認証済み、ダッシュボードへリダイレクト")
+        }
         setRedirecting(true)
         router.push("/dashboard")
       } else if (!loading) {
-        console.log("ホームページ: ユーザーが未認証、ログインページへリダイレクト")
+        if (process.env.NODE_ENV === 'development') {
+          console.log("ホームページ: ユーザーが未認証、ログインページへリダイレクト")
+        }
         setRedirecting(true)
         router.push("/login")
       }

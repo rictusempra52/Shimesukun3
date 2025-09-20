@@ -101,7 +101,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // 認証状態の変更を処理する関数
   const handleAuthStateChange = useCallback(
     async (session: Session | null) => {
-      console.log("Auth: 認証状態変更を処理:", session ? `ユーザーID: ${session.user.id}` : "未ログイン")
+      if (process.env.NODE_ENV === 'development') {
+        console.log("Auth: 認証状態変更を処理:", session ? `ユーザーID: ${session.user.id}` : "未ログイン")
+      }
 
       try {
         if (session?.user) {
@@ -138,7 +140,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   // Supabase認証状態監視
   useEffect(() => {
-    console.log("Auth: Supabase認証状態監視を設定")
+    if (process.env.NODE_ENV === 'development') {
+      console.log("Auth: Supabase認証状態監視を設定")
+    }
 
     // 現在のセッションを取得
     const getInitialSession = async () => {
@@ -172,7 +176,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange(async (event, session) => {
-      console.log("Auth: 認証イベント:", event, session ? `ユーザーID: ${session.user.id}` : "未ログイン")
+      if (process.env.NODE_ENV === 'development') {
+        console.log("Auth: 認証イベント:", event, session ? `ユーザーID: ${session.user.id}` : "未ログイン")
+      }
       await handleAuthStateChange(session)
     })
 
@@ -201,7 +207,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
 
         // 認証状態は onAuthStateChange で自動的に更新される
-        console.log("Auth: ログイン成功")
+        if (process.env.NODE_ENV === 'development') {
+          console.log("Auth: ログイン成功")
+        }
       } catch (err: any) {
         console.error("Auth: ログインエラー:", err)
 
@@ -240,7 +248,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
 
         // 認証状態は onAuthStateChange で自動的に更新される
-        console.log("Auth: 登録成功")
+        if (process.env.NODE_ENV === 'development') {
+          console.log("Auth: 登録成功")
+        }
       } catch (err: any) {
         console.error("Auth: 登録エラー:", err)
 
@@ -275,7 +285,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
 
       // 認証状態は onAuthStateChange で自動的に更新される
-      console.log("Auth: ログアウト成功")
+      if (process.env.NODE_ENV === 'development') {
+        console.log("Auth: ログアウト成功")
+      }
     } catch (err: any) {
       console.error("Auth: ログアウトエラー:", err)
       updateAuthState({
@@ -302,7 +314,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
 
       // OAuth認証の場合、リダイレクトが発生するため、ここでは状態更新しない
-      console.log("Auth: Google認証開始")
+      if (process.env.NODE_ENV === 'development') {
+        console.log("Auth: Google認証開始")
+      }
     } catch (err: any) {
       console.error("Auth: Google認証エラー:", err)
 
